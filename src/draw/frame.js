@@ -10,11 +10,11 @@ const r1 = (v) => Math.round(v * 10) / 10;
 const along = (a, b, t, L) => ({ x: a.x + ((b.x - a.x) * t) / L, y: a.y + ((b.y - a.y) * t) / L });
 
 // transformasi dunia → layar dengan skala sama di x dan y
-function frameOf(nodes, W, padX, padTop, padBot) {
+function frameOf(nodes, W, padX, padTop, padBot, capH = 460) {
   const xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y);
   const minX = Math.min(...xs, 0), maxX = Math.max(...xs), minY = Math.min(...ys, 0), maxY = Math.max(...ys);
   const spanX = Math.max(maxX - minX, 1e-6), spanY = Math.max(maxY - minY, 1e-6);
-  const maxH = Math.min(460, Math.max(240, W * 0.62));
+  const maxH = Math.min(capH, Math.max(200, W * 0.55));
   const sc = Math.min((W - 2 * padX) / spanX, spanY > 1e-6 ? maxH / spanY : Infinity, 150);
   const H = spanY * sc + padTop + padBot;
   const ox = (W - spanX * sc) / 2;
@@ -39,7 +39,7 @@ export function frameScheme(model, res, opts = {}) {
   const nodes = model.nodes.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
   if (!nodes.length) return '<p class="empty">Belum ada titik.</p>';
   const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
-  const T = frameOf(nodes, W, W < 520 ? 64 : 100, 90, 92);
+  const T = frameOf(nodes, W, W < 520 ? 64 : 100, 90, 92, 380);
   const { X, Y } = T;
   const id = uid('f');
   let s = `<svg viewBox="0 0 ${W} ${r1(T.H)}" width="${W}" height="${r1(T.H)}" class="scheme s2d" role="img" aria-label="Skema struktur">${defs(id)}`;
@@ -142,7 +142,7 @@ export function frameScheme(model, res, opts = {}) {
 
 // diagram gaya dalam sepanjang batang: key = 'M' | 'V' | 'N'
 export function frameDiagram(model, res, key, title, unit, { W = 1000 } = {}) {
-  const T = frameOf(res.nodes, W, W < 520 ? 64 : 100, 70, 60);
+  const T = frameOf(res.nodes, W, W < 520 ? 64 : 100, 76, 66, 300);
   const { X, Y } = T;
   const id = uid('d');
   let vmax = 0;
@@ -159,7 +159,7 @@ export function frameDiagram(model, res, key, title, unit, { W = 1000 } = {}) {
     return list;
   });
   if (vmax < 1e-9) vmax = 1;
-  const scale = (Math.min(60, 0.16 * Math.min(W, T.H + 160))) / vmax;
+  const scale = Math.min(50, 0.1 * Math.min(W, T.H + 200)) / vmax;
   let s = `<svg viewBox="0 0 ${W} ${r1(T.H)}" width="${W}" height="${r1(T.H)}" class="plot2d k-${key}" role="img" aria-label="${esc(title)}">${defs(id)}`;
   s += grid(T, W, 24, T.H - 30);
   const placed = [];
