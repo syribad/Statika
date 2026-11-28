@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Statika — Kalkulator statika dengan langkah perhitungan</title>
+  <meta name="description" content="Kalkulator statika balok, portal, dan rangka batang: reaksi, bidang M, D, N, lendutan, garis pengaruh, lengkap dengan langkah perhitungan.">
+  <meta name="theme-color" content="#f4faf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#05110b" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <a class="skip" href="#results">Lewati ke hasil</a>
+
+  <header class="top glass">
+    <div class="brand">
+      <img src="/favicon.svg" alt="" width="34" height="34">
+      <div><h1>Statika</h1><p>Hitung statika, lengkap dengan langkahnya.</p></div>
+    </div>
+    <nav class="pill mode" role="tablist" aria-label="Mode">
+      <button type="button" role="tab" data-mode="beam">Balok</button>
+      <button type="button" role="tab" data-mode="frame">Portal &amp; rangka</button>
+    </nav>
+    <div class="actions">
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Tema">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+      </button>
+      <button type="button" class="btn" id="btn-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Salin tautan</span></button>
+      <button type="button" class="btn" id="btn-print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg><span>Cetak</span></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="inputs" id="input" aria-label="Data soal"></aside>
+    <section class="results" id="results" tabindex="-1" aria-label="Hasil perhitungan"></section>
+  </main>
+
+  <nav class="pill views glass" aria-label="Tampilan">
+    <button type="button" data-view="input">Input</button>
+    <button type="button" data-view="results" class="on">Hasil</button>
+  </nav>
+
+  <footer class="foot">Analisis Euler–Bernoulli (EI konstan) dan metode kekakuan untuk portal &amp; rangka. Selalu periksa ulang hasil untuk keperluan desain.</footer>
+  <div id="toast" class="toast glass" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
