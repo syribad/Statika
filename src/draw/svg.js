@@ -22,10 +22,10 @@ export function niceStep(range, target = 8) {
 }
 
 // nilai tick "bagus" di [min, max], dibatasi ≤ 21 buah
-export function ticks(min, max, target = 8) {
+export function ticks(min, max, target = 8, step) {
   if (!Number.isFinite(min) || !Number.isFinite(max)) return [0];
   if (max - min <= 0) return [+min.toPrecision(10)];
-  let st = niceStep(max - min, target);
+  let st = step > 0 ? step : niceStep(max - min, target);
   while ((max - min) / st > 20) st *= 2;
   const out = [];
   for (let k = Math.ceil(min / st - 1e-9); k * st <= max + st * 1e-9; k++) out.push(+(k * st).toPrecision(10) || 0);
@@ -46,10 +46,10 @@ export function arrow(x1, y1, x2, y2, cls, head = 10) {
  * sumbu y (di x = 0) tebal berpanah, tick bernomor di tepi bidang.
  * sx: x dunia → px; sy (opsional): nilai → px. Tanpa sy hanya sumbu x.
  */
-export function axes({ x0, x1, y0, y1, sx, sy, xmin, xmax, vmin = 0, vmax = 0, xLabel = 'x (m)', yLabel = '', minor = true, xTickLabels = true, xTarget, yTarget = 6 }) {
+export function axes({ x0, x1, y0, y1, sx, sy, xmin, xmax, vmin = 0, vmax = 0, xLabel = 'x (m)', yLabel = '', minor = true, xTickLabels = true, xTarget, yTarget = 6, step, showAxes = true }) {
   let g = `<g class="axes"><rect x="${x0}" y="${y0}" width="${r1(x1 - x0)}" height="${r1(y1 - y0)}" class="plot-bg"/>`;
-  const xt = ticks(xmin, xmax, xTarget || clamp(Math.round((x1 - x0) / 70), 3, 16));
-  const yt = sy ? ticks(vmin, vmax, yTarget) : [];
+  const xt = ticks(xmin, xmax, xTarget || clamp(Math.round((x1 - x0) / 70), 3, 16), step);
+  const yt = sy ? ticks(vmin, vmax, yTarget, step) : [];
   const xs = xt.length > 1 ? xt[1] - xt[0] : 1, ys = yt.length > 1 ? yt[1] - yt[0] : 1;
   if (minor) {
     let m = '';
@@ -73,6 +73,7 @@ export function axes({ x0, x1, y0, y1, sx, sy, xmin, xmax, vmin = 0, vmax = 0, x
     T += `<text x="${x0 - 8}" y="${py + 4}" class="tick" text-anchor="end">${f(v, 6)}</text>`;
   });
   g += `<g class="grid-major">${M}</g>${T}`;
+  if (!showAxes) return g + '</g>';
   // sumbu
   const yA = r1(clamp(sy ? sy(0) : y1, y0, y1));
   const xA = r1(clamp(sx(0), x0, x1));
