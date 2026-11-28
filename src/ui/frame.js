@@ -48,16 +48,21 @@ export const PRESETS = [
     memberLoads: [] } },
 ];
 
+// id titik hanya huruf/angka/simbol aman; mencegah HTML dari tautan bersama
+export const cleanId = (v) => String(v ?? '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 12);
+
 export function sanitize(m) {
   const n = (v) => (v === '' || v === null || v === undefined ? NaN : Number.isFinite(+v) ? +v : NaN);
+  const arr = (a) => (Array.isArray(a) ? a.filter((q) => q && typeof q === 'object') : []);
+  const opt = m.opt && typeof m.opt === 'object' ? m.opt : {};
   return {
     unit: m.unit === 'kN' ? 'kN' : 't',
-    nodes: (m.nodes || []).map((q) => ({ id: String(q.id || '').trim(), x: n(q.x), y: n(q.y), hinge: !!q.hinge })),
-    members: (m.members || []).map((q) => ({ i: q.i, j: q.j, type: q.type === 'truss' ? 'truss' : 'frame', hingeI: !!q.hingeI, hingeJ: !!q.hingeJ })),
-    supports: (m.supports || []).map((q) => ({ node: q.node, type: ['pin', 'roller', 'rollerH', 'fixed'].includes(q.type) ? q.type : 'pin' })),
-    nodeLoads: (m.nodeLoads || []).map((q) => ({ node: q.node, P: n(q.P) || 0, angle: q.angle === undefined ? 90 : n(q.angle), M: n(q.M) || 0, perp: Number.isInteger(q.perp) && q.perp >= 0 ? q.perp : -1 })),
-    memberLoads: (m.memberLoads || []).map((q) => ({ member: +q.member || 0, q1: n(q.q1), q2: n(q.q2), a: n(q.a), b: n(q.b), dir: q.dir || 'gravity' })),
-    opt: { ritter: (m.opt && m.opt.ritter) || '', ilm: (m.opt && m.opt.ilm) || '', ilpath: (m.opt && m.opt.ilpath) || '' },
+    nodes: arr(m.nodes).map((q) => ({ id: cleanId(q.id), x: n(q.x), y: n(q.y), hinge: !!q.hinge })),
+    members: arr(m.members).map((q) => ({ i: cleanId(q.i), j: cleanId(q.j), type: q.type === 'truss' ? 'truss' : 'frame', hingeI: !!q.hingeI, hingeJ: !!q.hingeJ })),
+    supports: arr(m.supports).map((q) => ({ node: cleanId(q.node), type: ['pin', 'roller', 'rollerH', 'fixed'].includes(q.type) ? q.type : 'pin' })),
+    nodeLoads: arr(m.nodeLoads).map((q) => ({ node: cleanId(q.node), P: n(q.P) || 0, angle: q.angle === undefined ? 90 : n(q.angle), M: n(q.M) || 0, perp: Number.isInteger(q.perp) && q.perp >= 0 ? q.perp : -1 })),
+    memberLoads: arr(m.memberLoads).map((q) => ({ member: +q.member || 0, q1: n(q.q1), q2: n(q.q2), a: n(q.a), b: n(q.b), dir: ['gravity', 'gravityProj', 'perp', 'horizontal'].includes(q.dir) ? q.dir : 'gravity' })),
+    opt: { ritter: String(opt.ritter || ''), ilm: String(opt.ilm || ''), ilpath: String(opt.ilpath || '') },
   };
 }
 
@@ -157,7 +162,7 @@ export function mountFrame(aside, results, shell, initial) {
     if (kind === 'bool') o[k] = el.checked;
     else if (kind === 'str') o[k] = el.value;
     else if (kind === 'id') {
-      const old = o[k], nw = el.value.trim();
+      const old = o[k], nw = cleanId(el.value);
       o[k] = nw;
       model.members.forEach((m) => { if (m.i === old) m.i = nw; if (m.j === old) m.j = nw; });
       model.supports.forEach((s) => { if (s.node === old) s.node = nw; });

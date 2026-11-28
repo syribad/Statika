@@ -31,23 +31,24 @@ export const PRESETS = [
 
 export function sanitize(m) {
   const n = (v) => (v === '' || v === null || v === undefined ? NaN : Number.isFinite(+v) ? +v : NaN);
-  const il = m.ilcfg || {}, tr = il.train || {};
+  const arr = (a) => (Array.isArray(a) ? a.filter((q) => q && typeof q === 'object') : []);
+  const il = m.ilcfg && typeof m.ilcfg === 'object' ? m.ilcfg : {}, tr = il.train && typeof il.train === 'object' ? il.train : {};
   return {
     unit: m.unit === 'kN' ? 'kN' : 't',
     L: n(m.L),
     E: m.E === undefined ? DEFAULT_EI.E : n(m.E),
     I: m.I === undefined ? DEFAULT_EI.I : n(m.I),
-    supports: (m.supports || []).filter((s) => ['pin', 'roller', 'fixed'].includes(s.type)).map((s) => ({ type: s.type, x: n(s.x) })),
-    hinges: (m.hinges || []).map(n),
-    loads: (m.loads || []).filter((l) => ['point', 'udl', 'moment'].includes(l.type)).map((l) =>
+    supports: arr(m.supports).filter((s) => ['pin', 'roller', 'fixed'].includes(s.type)).map((s) => ({ type: s.type, x: n(s.x) })),
+    hinges: (Array.isArray(m.hinges) ? m.hinges : []).map(n),
+    loads: arr(m.loads).filter((l) => ['point', 'udl', 'moment'].includes(l.type)).map((l) =>
       l.type === 'point' ? { type: 'point', x: n(l.x), P: n(l.P), angle: l.angle === undefined ? 90 : n(l.angle) }
         : l.type === 'moment' ? { type: 'moment', x: n(l.x), M: n(l.M) }
           : { type: 'udl', x1: n(l.x1), x2: n(l.x2), w1: n(l.w1), w2: n(l.w2) }),
-    indirect: { enabled: !!(m.indirect && m.indirect.enabled), nodes: ((m.indirect && m.indirect.nodes) || []).map(n).filter(Number.isFinite) },
+    indirect: { enabled: !!(m.indirect && m.indirect.enabled), nodes: (m.indirect && Array.isArray(m.indirect.nodes) ? m.indirect.nodes : []).map(n).filter(Number.isFinite) },
     ilcfg: {
       x: il.x === undefined ? n(m.L) / 2 : n(il.x),
       R: il.R !== false, M: il.M !== false, D: il.D !== false, direct: !!il.direct,
-      train: { points: (tr.points || []).map((q) => ({ d: n(q.d), P: n(q.P) })), udls: (tr.udls || []).map((q) => ({ d1: n(q.d1), d2: n(q.d2), q: n(q.q) })) },
+      train: { points: arr(tr.points).map((q) => ({ d: n(q.d), P: n(q.P) })), udls: arr(tr.udls).map((q) => ({ d1: n(q.d1), d2: n(q.d2), q: n(q.q) })) },
     },
   };
 }

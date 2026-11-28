@@ -96,14 +96,14 @@ export const stat = (lab, v, unit, d = 3, sub = (s) => s) =>
 
 // pasang ulang gambar saat lebar berubah
 export function onResize(el, fn, signal) {
-  let last = 0, t;
+  let last = el.clientWidth, t;
   const ro = new ResizeObserver(() => {
     const w = el.clientWidth;
     if (Math.abs(w - last) < 8) return;
     last = w;
     clearTimeout(t);
-    t = setTimeout(fn, 120);
+    t = setTimeout(() => { if (!signal.aborted) fn(); }, 120);
   });
   ro.observe(el);
-  signal.addEventListener('abort', () => ro.disconnect());
+  signal.addEventListener('abort', () => { clearTimeout(t); ro.disconnect(); });
 }

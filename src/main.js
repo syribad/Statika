@@ -33,7 +33,13 @@ function setMode(m, initial) {
   storeSet('statika.mode', m);
   document.querySelectorAll('[data-mode]').forEach((b) => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
   document.title = m === 'beam' ? 'Statika — Balok' : 'Statika — Portal & rangka 2D';
-  current = MODES[m](aside, results, shell, initial);
+  try {
+    current = MODES[m](aside, results, shell, initial);
+  } catch (e) {
+    if (!initial) throw e;
+    toast('Tautan tidak dapat dibaca; memuat soal terakhir.');
+    current = MODES[m](aside, results, shell, null);
+  }
 }
 
 // tema: auto → terang → gelap
