@@ -1,0 +1,2 @@
+# Statika
+Vibe Coded Statika
