@@ -252,7 +252,7 @@ export function mountFrame(aside, results, shell, initial) {
     const u = U(), el = slot('diagrams');
     if (result.isTruss) {
       el.innerHTML = `<figure class="plot-fig"><figcaption><b>Gaya batang</b><span>${u.F}</span></figcaption>${frameScheme(sm, result, { forces: true, loads: false, reactions: false, W })}</figure>` +
-        '<div class="legend"><span><i class="lg-ten"></i>tarik (+)</span><span><i class="lg-comp"></i>tekan (−)</span><span><i class="lg-zero"></i>batang nol</span></div>';
+        '<div class="legend"><span><i class="lg-ten"></i>tarik (+)</span><span><i class="lg-comp"></i>tekan (−), putus-putus</span><span><i class="lg-zero"></i>batang nol</span></div>';
       return;
     }
     el.innerHTML = frameDiagram(sm, result, 'M', 'Bidang momen M (di sisi serat tertarik)', u.M, { W }) +
